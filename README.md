@@ -9,12 +9,12 @@
 
 | | |
 |---|---|
-| **Universidad** | _[Nombre de la universidad]_ |
-| **Facultad / Escuela** | _[Facultad o escuela profesional]_ |
-| **Curso** | _[Nombre del curso]_ |
-| **Docente** | _[Nombre del docente]_ |
-| **Ciclo / Semestre** | _[Ej. 2026-II]_ |
-| **Integrantes** | _[Apellidos y nombres 1]_<br>_[Apellidos y nombres 2]_<br>_[Apellidos y nombres 3]_ |
+| **Universidad** | _UTP - UNIVERSIDAD TECNOLOGICA DEL PERÚ_ |
+| **Facultad / Escuela** | _FACULTAD DE INGENIERIA DE SISTEMAS_ |
+| **Curso** | _POO - PROGRAMACIÓN ORIENTADA A OBJETOS_ |
+| **Docente** | _IRANE_ |
+| **Ciclo / Semestre** | _2026_ |
+| **Integrantes** | _PANCCA JAHUIRA, EMMANUEL DAVID_<br>_APAZA CORNEJO, ROBERTO CARLOS_<br>|
 
 ---
 

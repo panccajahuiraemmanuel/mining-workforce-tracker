@@ -9,12 +9,12 @@
 
 | | |
 |---|---|
-| **Universidad** | _UTP - UNIVERSIDAD TECNOLOGICA DEL PERÚ_ |
-| **Facultad / Escuela** | _FACULTAD DE INGENIERIA DE SISTEMAS_ |
-| **Curso** | _POO - PROGRAMACIÓN ORIENTADA A OBJETOS_ |
-| **Docente** | _IRANI_ |
-| **Ciclo / Semestre** | _2026_ |
-| **Integrantes** | _PANCCA JAHUIRA, EMMANUEL DAVID_<br>_APAZA CORNEJO, ROBERTO CARLOS_<br>|
+| **Universidad** | _[Nombre de la universidad]_ |
+| **Facultad / Escuela** | _[Facultad o escuela profesional]_ |
+| **Curso** | _[Nombre del curso]_ |
+| **Docente** | _[Nombre del docente]_ |
+| **Ciclo / Semestre** | _[Ej. 2026-II]_ |
+| **Integrantes** | _[Apellidos y nombres 1]_<br>_[Apellidos y nombres 2]_<br>_[Apellidos y nombres 3]_ |
 
 ---
 
@@ -98,13 +98,160 @@ src/main/java/tareofaseo/
 
 El flujo principal es el siguiente:
 
+```mermaid
+flowchart LR
+    BD[/"Excel BD"/] --> lectura
+    APU[/"Excel APU"/] --> lectura
+    subgraph sistema ["«sistema» Control de Tareo y Faseo"]
+        lectura["«package» lectura"] --> analisis["«package» analisis"]
+        analisis --> motor["«package» motor"]
+        reglas["«package» reglas"] -.->|usa| motor
+        ia["«package» ia<br/>Red neuronal"] -.->|usa| motor
+        motor --> auditoria["«package» auditoria"]
+        motor --> cortes["«package» cortes"]
+        motor --> reportes["«package» reportes"]
+        auditoria --> sesion["«package» sesion"]
+        cortes --> sesion
+        reportes --> sesion
+        sesion --> ui["«package» ui"]
+        sesion --> exportacion["«package» exportacion"]
+    end
+    exportacion --> OUT[/"Excel faseado"/]
 ```
-Excel BD + Excel APU ──► lectura ──► analisis ──► motor (+ reglas, ia)
-                                                    │
-                     ui ◄── sesion ◄── auditoria / cortes / reportes
-                                                    │
-                                              exportacion ──► Excel faseado
+
+### Diagrama de clases (UML)
+
+Diagramas generados a partir del código real, con la notación UML clásica: atributos y métodos con su visibilidad (`-` privado, `#` protegido, `+` público, `~` de paquete), clases y métodos abstractos en *cursiva*, miembros estáticos subrayados, herencia con triángulo, implementación con línea punteada, composición con rombo lleno, agregación con rombo vacío y multiplicidades en los extremos.
+
+**1 · Núcleo: modelo, sesión y exportación**
+
+![UML núcleo](docs/uml/uml-1-nucleo.png)
+
+**2 · Red neuronal y motor de faseo**
+
+![UML red neuronal y motor](docs/uml/uml-2-red-y-motor.png)
+
+**3 · Reglas de oficio**
+
+![UML reglas](docs/uml/uml-3-reglas.png)
+
+**4 · Dashboard y Excel**
+
+![UML dashboard](docs/uml/uml-4-dashboard.png)
+
+**5 · Interfaz gráfica**
+
+![UML interfaz](docs/uml/uml-5-interfaz.png)
+
+<details>
+<summary>Vista general en Mermaid (se dibuja directamente en GitHub)</summary>
+
+```mermaid
+classDiagram
+    direction TB
+    class SesionTrabajo {
+        -bd : BaseDatosTareo
+        -red : PaqueteRed
+        -resultado : ResultadoFaseo
+        +cargarBaseDatos(ruta : Path) void
+        +entrenarRed(epocas : int, oculta : int, maxCortes : int) PaqueteRed
+        +ejecutarModo(modo : ModoFaseo, p : ParametrosFaseo) ResultadoFaseo
+        +datosDashboard() DatosDashboard
+        +guardarExcel(destino : Path) Path
+    }
+    class BaseDatosTareo {
+        -registros : List~RegistroTareo~
+        +delCorte(corte : LocalDate) List~RegistroTareo~
+        +cortes() List~LocalDate~
+    }
+    class RegistroTareo {
+        -dni : String
+        -fecha : LocalDate
+        -hh : double
+        +asignarFaseo(nuevo : String, marcar : boolean) void
+    }
+    class ModoFaseo {
+        <<abstract>>
+        #clasificador : ClasificadorOficios
+        +ejecutar(bd, apu, tareo, p) ResultadoFaseo
+        #seleccionarObjetivo(bd, tareo, corte)* Set~Integer~
+        #asignar(bloques, ctx)* void
+    }
+    class ModoRedNeuronal {
+        -red : PaqueteRed
+        -alcance : Alcance
+    }
+    class ModoCompletarLogico
+    class EntrenadorRed {
+        +entrenar(bd, corte, hist, ...) PaqueteRed
+    }
+    class RedNeuronalFaseo {
+        -w1 : float[]
+        -w2 : float[]
+        +entrenar(x, y, w, epocas, ...) List~Epoca~
+        +predecir(x : MatrizDispersa) double[][]
+    }
+    class PaqueteRed {
+        -metricas : MetricasRed
+        +probabilidadesPermitidas(fila, regla, sinContexto) Map
+        +probabilidadMedia() double[]
+    }
+    class ClasificadorOficios {
+        -cadena : List~ReglaFamilia~
+        +getInstancia()$ ClasificadorOficios
+        +clasificar(puesto, area, categoria, hist) ReglaOficio
+    }
+    class ReglaFamilia {
+        <<abstract>>
+        +aplica(ctx : ContextoOficio)* boolean
+        +construir(ctx : ContextoOficio)* ReglaOficio
+    }
+    class DatosDashboard {
+        +construir(bd, tareo, corte, res, red, n)$ DatosDashboard
+        +getPersonal() List~HistorialTrabajador~
+        +getFrentes() List~FrenteApu~
+    }
+    class RenderizadorDashboard {
+        <<interface>>
+        +renderizar(datos : DatosDashboard) Map
+    }
+    class RenderizadorSwing
+    class ExportadorExcel {
+        +exportar(original : byte[], c : ContenidoExportacion) byte[]
+    }
+    class PanelSeccion {
+        <<abstract>>
+        #sesion : SesionTrabajo
+        +titulo()* String
+        +refrescar()* void
+    }
+    class VistaDashboard {
+        <<abstract>>
+        +nombre()* String
+        #actualizar(d : DatosDashboard)* void
+        +aImagen() BufferedImage
+    }
+
+    SesionTrabajo "1" *-- "1" BaseDatosTareo : bd
+    BaseDatosTareo "1" *-- "0..*" RegistroTareo : registros
+    SesionTrabajo "1" o-- "0..1" PaqueteRed : red
+    ModoFaseo <|-- ModoRedNeuronal
+    ModoFaseo <|-- ModoCompletarLogico
+    ModoRedNeuronal "0..*" --> "1" PaqueteRed : red
+    EntrenadorRed ..> RedNeuronalFaseo : entrena
+    EntrenadorRed ..> PaqueteRed : crea
+    ModoFaseo --> ClasificadorOficios
+    ClasificadorOficios "1" o-- "1..*" ReglaFamilia : cadena
+    SesionTrabajo ..> DatosDashboard : construye
+    SesionTrabajo "1" o-- "0..1" RenderizadorDashboard
+    RenderizadorDashboard <|.. RenderizadorSwing
+    SesionTrabajo ..> ExportadorExcel : exporta
+    PanelSeccion --> SesionTrabajo
+    PanelSeccion <|-- PanelDashboard
+    PanelDashboard "1" *-- "5" VistaDashboard : vistas
 ```
+
+</details>
 
 ---
 
@@ -204,4 +351,4 @@ El nombre, el subtítulo y las iniciales del logo están en `ui/Tema.java`, en l
 
 ## Autores
 
-Proyecto desarrollado por _EMMANUEL DAVID , ROBERTO CARLOS_ para el curso _PROGRAMACION ORIENTADA A OBJETOS_, _UTP - UNIVERSIDAD TECNOLOGICA DEL PERU_, _2026_.
+Proyecto desarrollado por _[integrantes]_ para el curso _[curso]_, _[universidad]_, _[año]_.
